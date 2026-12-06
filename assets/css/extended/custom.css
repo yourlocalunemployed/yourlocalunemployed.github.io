@@ -4155,7 +4155,13 @@ a.series-progress-name:hover { text-decoration: underline; }
   .ai-page, .mods-page, .lab-page-wide { max-width: 1360px; }
 }
 .lab-map .mm-rule { font-size: 7.5px; fill: var(--secondary); }
-.lab-map .mm-node-workspace rect, .lab-map .mm-node-redkit rect, .lab-map .mm-node-game rect, .lab-map .mm-node-vortex rect { fill: var(--spec-bg); stroke: var(--card-border); }
+.lab-map .mm-node-workspace rect, .lab-map .mm-node-tools rect, .lab-map .mm-node-game rect, .lab-map .mm-node-manager rect { fill: var(--spec-bg); stroke: var(--card-border); }
+/* /mods/: the person's card and the AI credit line. Accent vars keep both themes right. */
+.ai-agent-me { border-left-color: var(--accent); }
+.ai-agent-mutate-me { color: var(--accent); border-color: var(--accent-border); }
+.mods-rules { margin-top: 0.9rem; }
+.mods-credit { font-size: 0.8rem; font-style: italic; color: var(--secondary); margin: 0.6rem 0 0; }
+.mods-lesson { margin: 0.9rem 0 0; padding: 0.75rem 0.95rem; font-size: 0.85rem; line-height: 1.6; color: var(--primary); border: 1px solid var(--card-border); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--card-bg); }
 
 /* --- In-page pagination (layouts/_shortcodes/steps.html, step.html).
    One page shows at a time via :checked + tab + page; flex `order` lifts the
