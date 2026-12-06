@@ -1,7 +1,7 @@
 ---
 title: "Now"
 date: 2026-07-01T00:00:00+10:00
-updated: "2026-11-27"
+updated: "2026-12-06"
 layout: now
 draft: false
 description: "What I'm up to right now — studies, projects, games, and learning."
@@ -12,7 +12,7 @@ status:
   - label: "Term"
     value: "Final term done · capstone complete"
   - label: "Diploma"
-    value: "Cyber Security · ~Q4 2026"
+    value: "Cyber Security · complete"
   - label: "At TAFE"
     value: "Group SOC project — complete, full demo done"
   - label: "In the lab"
