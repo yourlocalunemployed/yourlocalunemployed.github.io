@@ -1,124 +1,176 @@
 # Modding with agents — rendered on /mods/ by layouts/_default/mods.html and
 # layouts/_partials/mods_map.html.
 #
-# The page is the method only: the agents, what they may touch, and the
-# pipeline from a plan to the game folder. It deliberately lists no individual
-# mods (Bill's call, 2026-12-06): published work lives on the Nexus profile
-# below, so nothing here needs updating when a new mod ships. Counts on the
-# page are derived from these lists, never typed.
+# The page is a brief, game-agnostic method: who does what, what the agents may
+# touch, the steps from a plan to the game folder, and what happens when a game
+# breaks. It lists no individual mods (Bill's call, 2026-12-06); published work
+# lives on the Nexus profile below. Game names appear only as small "e.g."
+# examples. Counts on the page are derived from these lists, never typed.
+#
+# Never put here: private paths, IDs, keys, or anything read from a save.
 
 nexus: "https://www.nexusmods.com/profile/yourlocalunemployed"
 
-# The Witcher 3 setup. The other games predate this workflow.
-setup:
-  game: "The Witcher 3 Next-Gen (Remastered), build 5.0.0.1048522 (DX12), Steam"
-  tools:
-    - "Vortex manages the modpack"
-    - "CDPR's REDkit for import, cook and pack (wcc_lite)"
-    - "A shared handoff log (HANDBACK_CODEX.md) between the two agents, so they never edit or deploy at the same time"
+# Shown wherever the page describes AI use.
+credit: "AI was heavily used in development; I perform gameplay testing and reporting."
 
+# What a person does, and no agent may.
+person:
+  - "Approve the plan"
+  - "Approve every install"
+  - "Test in game and report back"
+  - "Upload to Nexus, by hand"
+
+# One agent works at a time. `class` colours the card: yes = can change the
+# game folder (only with approval), no = builds only, never = reviews only.
+# `stages` are the pipeline steps the agent acts in.
 agents:
-  - name: "Claude"
+  - name: "Main agent"
     icon: "🤖"
-    role: "The main modding agent, through the Claude desktop app (Opus 5.5 at the time of writing). Plans, builds the assets, drives REDkit and the install scripts."
     class: "yes"
-    mutate: "builds and installs, with approval"
-    stages: ["plan", "build", "transfer", "cook", "gate", "security", "install"]
-  - name: "Codex"
-    icon: "🧰"
-    role: "The standby agent, used when Claude's usage runs low. Picks up from the handoff log; prepared the public Red Blink 1.0.5 package."
-    class: "yes"
-    mutate: "same powers, never at the same time"
-    stages: ["plan", "build", "transfer", "cook", "gate", "security", "install"]
-  - name: "Subagents"
+    mutate: "installs only with approval"
+    role: "Writes the plan, builds the mod, and runs the install script once I approve it."
+    stages: ["plan", "build", "transfer", "cook", "gate", "install", "test"]
+  - name: "Build subagents"
     icon: "🧩"
-    role: "The main agent splits big jobs across parallel subagents — geometry, textures, cloth physics, research."
     class: "no"
     mutate: "build only"
+    role: "Take the parallel build work: 3D, scripts, textures. They hand results back and never install anything."
     stages: ["build"]
   - name: "QA agent"
     icon: "🔍"
-    role: "A separate, independent agent that reviews work before it runs unattended overnight. It caught bugs in the overnight runner and gaps in the security check before they ran."
     class: "never"
     mutate: "reviews, never builds"
-    stages: []
-    note: "Not a pipeline stage. It reads the overnight runner and the security check before they run unattended, and it is a different agent from the one that wrote them."
+    role: "Reviews the work before it ships. It never wrote the code it reviews."
+    stages: ["security"]
 
-# What a person does, and no agent may. Rendered on the map's Me panel.
-person:
-  - "Approve the plan before anything is built"
-  - "Approve the install before anything reaches the game folder"
-  - "Test in game and report back, often with screenshots"
-  - "Upload to Nexus"
-  - "Accept REDkit's licence windows"
+# The rules that hold the roles apart.
+rules:
+  - "One agent at a time."
+  - "The reviewer never wrote the code it reviews."
+  - "Every fix gets a second, changes-only review."
+
+# Where reference material comes from, before anything is built.
+# `label` is the short line on the map; `what` is the panel text.
+assets:
+  blurb: "Every visual mod starts from my own concept art. AI tools turn it into references; they never produce the final asset."
+  steps:
+    - label: "my concept art"
+      what: "My own concept art."
+    - label: "AI reference images"
+      what: "AI image generation for clean reference images: plain background, front-on, and cloth \"worn on an invisible body\"."
+    - label: "3D shape references"
+      what: "Hunyuan3D 2.1 on my local GPU, for 3D shape references."
+
+# The local AI 3D generator. It gets its own box on the map.
+gpu:
+  name: "Local GPU · Hunyuan3D 2.1"
+  tags: ["shape references", "offline, private-only"]
+  what: "Hunyuan3D 2.1 is a local AI 3D model generator. It runs offline on my own GPU (an RTX 4090) and turns reference images into rough 3D shapes."
+  rules:
+    - "Fully offline, with pinned versions."
+    - "Never overwrites earlier outputs."
+    - "Its licence excludes some regions, so anything derived from it stays in my private modpack. Public releases are rebuilt without it."
 
 # The cloud sandbox, where the heavy work happens.
 sandbox:
-  blurb: "Heavy work runs in a cloud sandbox, not on the PC: the agent's own procedural code builds the assets from CDPR-based inputs only, never another mod's."
+  blurb: "Heavy work runs in a cloud sandbox, not on my PC."
   items:
-    - "Procedural meshes"
-    - "Textures, 4K"
-    - "Cloth assets, for physics the game builds at load"
-    - "Renders and review sheets"
-    - "Analysis"
-  transfer: "Files move to the PC and are MD5-checked; images are verified pixel for pixel."
+    - "3D builds"
+    - "Textures"
+    - "Renders"
+    - "Video frame analysis"
+    - "Crash dump analysis"
+  transfer: "A SHA-256 on every file, both ways."
 
-# The surfaces on the PC the agent can reach, each with its rule. Rendered as
-# the chips inside the PC box on the map; `key` is the panel id.
+# The surfaces on my PC the agent can reach. `key` is the panel id; `badge` is
+# the one-line rule on the map chip.
 pc:
   - key: "workspace"
     name: "Modding workspace"
     icon: "📁"
-    what: "A folder on the PC, reached through the Claude desktop app link. Where transferred assets land and where REDkit projects live."
-    rule: "Documents and AppData are never touched."
-  - key: "redkit"
-    name: "REDkit"
+    badge: "files land here"
+    what: "A folder where transferred files land and the modding tools keep their projects."
+    rule: "Personal folders stay out of reach, beyond the game's own log folder."
+  - key: "tools"
+    name: "Game modding tools"
     icon: "🛠"
-    what: "CDPR's official kit: import, cook, buildcache and pack (wcc_lite). Every input is hash-pinned."
-    rule: "Its licence windows are accepted by hand, which is what stalls an unattended overnight build."
+    badge: "import · cook · pack"
+    what: "The game's own modding tools import, cook and pack the mod. E.g. REDkit for The Witcher 3, Unreal Editor for Phantom Blade Zero."
+    rule: "The pack refuses anything unexpected."
   - key: "game"
     name: "Game folder"
     icon: "🎮"
-    what: "The Witcher 3 Next-Gen install. Read freely; written only through an approved install script that backs up, installs, hash-checks every file and restores on failure."
-    rule: "Other authors' mods are never edited or bundled."
-  - key: "vortex"
-    name: "Vortex"
+    badge: "writes via reviewed scripts"
+    what: "The game install. Read freely; written only through a reviewed install script."
+    rule: "Nothing is deleted. Replaced files are moved to a backups folder and logged."
+  - key: "manager"
+    name: "Mod manager"
     icon: "🗂"
-    what: "The mod manager. The agent reaches it only through on-screen control, and only with approval each time."
-    rule: "Modpack fixes are proposed for approval and go in through Vortex or a separate compatibility mod."
+    badge: "on screen, with approval"
+    what: "The mod manager (e.g. Vortex). The agent reaches it only on screen, with my approval each time."
+    rule: "Installs go through it, with the game closed."
 
 access:
   can:
-    - "A modding workspace folder on the PC, through the Claude desktop app link"
-    - "REDkit: import, cook, pack"
-    - "The game folder: read, with writes only through approved install scripts"
-    - "A cloud sandbox for the heavy work: procedural meshes, textures, cloth assets, renders, analysis"
-    - "Vortex, only through on-screen control and only with approval each time"
+    - "My modding workspace"
+    - "The game's modding tools"
+    - "The game folder, writing only through reviewed install scripts"
+    - "A cloud sandbox for the heavy work"
+    - "The mod manager, on screen, with approval each time"
   cannot:
-    - "Documents or AppData"
-    - "Other authors' mods: never edited, never bundled"
-    - "Publishing: uploads to Nexus are done by hand"
-    - "REDkit's licence windows: accepted by hand"
+    - "Personal folders (Documents, AppData), beyond the game's own log folder"
+    - "System or security settings"
+    - "Other authors' mod files: never edited, never copied"
+    - "Encryption keys, or decrypting anything"
+    - "Publishing"
+    - "Deleting anything: replaced files are moved to a backups folder and logged"
 
-# How a mod gets from the agent into the game. `gate` marks the steps that are
-# a person, not a script.
+# From a plan to the game folder. `gate: true` marks the steps that are a
+# person. `what` is the one line on the strip; `detail` and `note` show in the
+# step's panel on the map; `ai: true` adds the AI credit line to that panel.
 pipeline:
   - stage: "plan"
-    what: "The agent writes the plan; Bill approves it."
     gate: true
+    what: "The agent writes the plan. I approve it."
   - stage: "build"
-    what: "Assets are built in the sandbox from the agent's own procedural code. CDPR-based assets only, never another mod's."
+    ai: true
+    what: "The mod is built. For visual mods, from concept art to a hand-built game asset."
+    detail:
+      - "Concept art, then reference images, then background removal."
+      - "Hunyuan3D 2.1 on my GPU, two seeds per image. Every output is hashed and gets a sidecar record."
+      - "Clay renders next to the source image; the best seed is picked."
+      - "The build agent hand-builds the game asset to that shape: clean surfaces, rigged to the game's skeleton, its own textures."
+      - "Checkpoint renders are compared with the concept, and I pick at each checkpoint."
+    note: "The AI mesh is a guide, never the final asset: it fuses cloth, armour and body into one piece."
   - stage: "transfer"
-    what: "Files move to the PC and are MD5-checked. Images are verified pixel for pixel."
+    what: "A SHA-256 on every file, both ways."
   - stage: "cook"
-    what: "REDkit import, cook, buildcache and pack, with every input hash-pinned."
+    what: "The game's own tools import, cook and pack. The pack refuses anything unexpected."
   - stage: "gate"
-    what: "An automated check of the cooked output: no placeholders, only the mod's own files, materials and physics data present."
+    what: "Automated tests, mutation tests and static checks on every script."
+    detail:
+      - "Automated tests on the build."
+      - "Mutation tests: deliberately broken code must be caught."
+      - "Static checks on every script."
   - stage: "security"
-    what: "A pattern audit of every script, a Microsoft Defender scan, and a check that the package holds only game data files."
+    what: "Independent review, a changes-only review after fixes, an antivirus scan and a parse check."
+    detail:
+      - "An independent review by an agent that didn't write the code."
+      - "A second, changes-only review after any fix."
+      - "An antivirus scan."
+      - "A parse check on the real PC."
   - stage: "install"
-    what: "Bill approves. The script backs up the current version, installs, hash-checks every file, and restores automatically on failure."
     gate: true
+    what: "Through the mod manager, with the game closed. Backups first; nothing is deleted."
   - stage: "test"
-    what: "Bill plays it and reports back, often with screenshots. Then the loop goes round again."
     gate: true
+    what: "I record short clips from a shot list. The agent checks them frame by frame against the concept and reads the mod's own logs."
+
+# When a game crashes or a mod misbehaves.
+breaks:
+  steps:
+    - "Save the crash dump and the logs before relaunching."
+    - "The agent reads the dump and lines it up with every mod's log timestamps."
+    - "Change one thing per test session."
+  lesson: "The agent's first two guesses were wrong. The evidence and the one-change-per-test method found the real cause, an update to a third-party mod. The guessing didn't."

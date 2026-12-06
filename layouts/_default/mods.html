@@ -1,8 +1,9 @@
 {{- define "main" }}
-{{- /* /mods/ — modding with agents, as a method: the agents, what they may
-       touch, and the pipeline. It deliberately lists no individual mods
+{{- /* /mods/ — a brief, game-agnostic method for modding with agents: who does
+       what, what the agents may touch, the steps from a plan to the game
+       folder, and what happens when a game breaks. It lists no individual mods
        (Bill's call, 2026-12-06); published work is on the Nexus profile.
-       Everything comes from data/mods.yaml and the counts are derived here,
+       Everything comes from data/mods.yaml and every count is derived here,
        never typed. The sections reuse the /ai/ page's classes so the two
        planes read the same way. */ -}}
 {{- $d := hugo.Data.mods }}
@@ -20,26 +21,29 @@
   </header>
 
   {{- if .Content }}
-  <div class="post-content md-content projects-intro">{{ .Content }}</div>
+  <div class="post-content md-content projects-intro">
+    {{ .Content }}
+    {{- with $d.credit }}<p class="mods-credit">{{ . }}</p>{{ end }}
+  </div>
   {{- end }}
 
   <div class="mods-figures" aria-label="Counts, derived from the workflow">
-    <div class="mods-figure"><b>{{ len $d.agents }}</b><span>agents in the workflow</span></div>
+    <div class="mods-figure"><b>{{ len $d.agents }}</b><span>agents, one at a time</span></div>
     <div class="mods-figure"><b>{{ len $d.pipeline }}</b><span>steps from a plan to the game folder</span></div>
-    <div class="mods-figure"><b>{{ $gates }}</b><span>of those steps are a person</span></div>
-    <div class="mods-figure"><b>{{ len $d.access.cannot }}</b><span>hard limits the agent never crosses</span></div>
+    <div class="mods-figure"><b>{{ $gates }}</b><span>of those steps are me</span></div>
+    <div class="mods-figure"><b>{{ len $d.access.cannot }}</b><span>things the agent never touches</span></div>
   </div>
 
   <section class="labp-section">
     <h2 class="labp-h2">The plane at a glance</h2>
-    <p class="labp-lead">Who asks, who builds, where the heavy work runs, what the agent may touch on the PC, and the steps between a plan and the game folder. Generated from the same data as the sections below; hover a box for its role, click for the detail.</p>
+    <p class="labp-lead">Who asks, who builds, where references and heavy work come from, what the agent may touch on my PC, and the steps in between. Click any box for the detail.</p>
     {{ partial "mods_map.html" . }}
   </section>
 
   {{- with $d.agents }}
   <section class="labp-section">
     <h2 class="labp-h2">Who does what</h2>
-    <p class="labp-lead">Two agents that can build, never at the same time; a set of subagents for the parallel work; and one reviewer that builds nothing.</p>
+    <p class="labp-lead">{{ len . }} agents with different powers, and me.</p>
     <div class="ai-agents">
       {{- range . }}
       <div class="ai-agent ai-agent-{{ .class }}">
@@ -51,14 +55,27 @@
         <p class="ai-agent-role">{{ .role }}</p>
       </div>
       {{- end }}
+      {{- with $d.person }}
+      <div class="ai-agent ai-agent-me">
+        <div class="ai-agent-top">
+          <span class="ai-agent-ico" aria-hidden="true">🧑</span>
+          <span class="ai-agent-name">Me</span>
+          <span class="ai-agent-mutate ai-agent-mutate-me">the gates</span>
+        </div>
+        <ul class="ai-agent-facts">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+      </div>
+      {{- end }}
     </div>
+    {{- with $d.rules }}
+    <ul class="ai-limits mods-rules">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+    {{- end }}
   </section>
   {{- end }}
 
   {{- with $d.access }}
   <section class="labp-section">
     <h2 class="labp-h2">What the agent can touch</h2>
-    <p class="labp-lead">{{ $d.setup.game }}. {{ delimit $d.setup.tools ". " }}.</p>
+    <p class="labp-lead">The same rules for every game.</p>
     <div class="mods-access">
       <div class="mods-access-col mods-access-can">
         <span class="labp-post-aspect">Can reach</span>
@@ -75,7 +92,7 @@
   {{- with $d.pipeline }}
   <section class="labp-section">
     <h2 class="labp-h2">From a plan to the game folder</h2>
-    <p class="labp-lead">The same shape as the lab's pipeline: hashes on every transfer, a gate that checks the output rather than trusting the builder, and a person at the start, the install and the end. Outlined steps are the person.</p>
+    <p class="labp-lead">{{ len . }} steps. Outlined steps are me: {{ $gates }} of them. The map's step panels have the detail.</p>
     <ol class="ai-pipe">
       {{- range . }}
       <li class="ai-step{{ if .gate }} ai-step-gate{{ end }}">
@@ -84,6 +101,14 @@
       </li>
       {{- end }}
     </ol>
+  </section>
+  {{- end }}
+
+  {{- with $d.breaks }}
+  <section class="labp-section">
+    <h2 class="labp-h2">When it breaks</h2>
+    <ul class="ai-limits">{{ range .steps }}<li>{{ . }}</li>{{ end }}</ul>
+    {{- with .lesson }}<p class="mods-lesson"><b>The lesson.</b> {{ . }}</p>{{ end }}
   </section>
   {{- end }}
 

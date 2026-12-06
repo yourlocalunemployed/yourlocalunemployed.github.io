@@ -6,16 +6,17 @@
        the theme's smooth-scroll script pushState()s bare hashes, and a pushed
        hash never updates :target.
 
-       Panel content is data: the agents, their stages, the person's gates,
-       the sandbox, the PC's surfaces with their rules, the pipeline, and the
-       Nexus profile link. The page no longer lists individual mods (Bill's
-       call, 2026-12-06): published work lives on Nexus. Shares the lm-* and
-       am-* styles. */ -}}
+       Game-agnostic by design: boxes describe roles, surfaces and steps, never
+       a particular game. Layout: Me and the asset sources on the left, the
+       agents with the local GPU under them, the sandbox and Nexus in the
+       middle, the PC on the right, the pipeline lane underneath. Every count
+       and label comes from the data. Shares the lm-* and am-* styles. */ -}}
 {{- $d := hugo.Data.mods }}
 {{- $agents := $d.agents }}
 {{- $pipe := $d.pipeline }}
 {{- $pc := $d.pc }}
 {{- $base := .RelPermalink }}
+{{- $gates := 0 }}{{ range $pipe }}{{ if .gate }}{{ $gates = add $gates 1 }}{{ end }}{{ end }}
 {{- define "_partials/inline/mm_agent.html" }}
 {{- $a := .a }}
 <a href="{{ .base }}#mm-agent-{{ .i }}" class="lm-chip am-agent am-{{ $a.class }} mm-node mm-node-agent-{{ .i }}" aria-label="{{ $a.name }}: open details">
@@ -25,42 +26,64 @@
   <text class="am-badge" x="{{ add .x 10 }}" y="{{ add .y 32 }}">{{ $a.mutate | upper }}</text>
 </a>
 {{- end }}
+{{- /* Geometry. Heights grow with the data, so a longer list never overlaps. */ -}}
+{{- $meH := add 48 (mul (len $d.person) 16) }}
+{{- $asY := add 24 (add $meH 20) }}
+{{- $asH := add 48 (mul (len $d.assets.steps) 16) }}
+{{- $agH := add 46 (mul (len $agents) 46) }}
+{{- $gpuY := add 24 (add $agH 28) }}
+{{- $gpuH := add 48 (mul (len $d.gpu.tags) 16) }}
+{{- $pcH := add 46 (mul (len $pc) 46) }}
+{{- $pcBottom := add 24 $pcH }}
+{{- $laneY := add $pcBottom 24 }}
+{{- $low := add $gpuY $gpuH }}{{ if gt (add $asY $asH) $low }}{{ $low = add $asY $asH }}{{ end }}{{ if gt $laneY $low }}{{ $low = $laneY }}{{ end }}
+{{- $ly := add $low 30 }}
 <div class="mods-map-shell">
 <style>
 {{- range $i, $a := $agents }}.mods-map-shell:has(#mm-agent-{{ $i }}:target) .mm-node-agent-{{ $i }} rect,{{ end }}
 {{- range $i, $s := $pipe }}.mods-map-shell:has(#mm-stage-{{ $i }}:target) .mm-node-stage-{{ $i }} rect,{{ end }}
 {{- range $pc }}.mods-map-shell:has(#mm-{{ .key }}:target) .mm-node-{{ .key }} rect,{{ end }}
-{{- range $k := slice "me" "agents" "sandbox" "pc" "nexus" "pipe" }}.mods-map-shell:has(#mm-{{ $k }}:target) .mm-node-{{ $k }} rect{{ if ne $k "pipe" }},{{ end }}{{ end }}
+{{- $boxes := slice "me" "assets" "agents" "gpu" "sandbox" "nexus" "pc" "pipe" }}
+{{- range $i, $k := $boxes }}.mods-map-shell:has(#mm-{{ $k }}:target) .mm-node-{{ $k }} rect{{ if lt (add $i 1) (len $boxes) }},{{ end }}{{ end }}
 { stroke: var(--accent); stroke-width: 2; fill: var(--accent-subtle); }
 </style>
 <figure class="lab-map-wrap">
-<svg class="lab-map ai-map mods-map" viewBox="0 0 1000 470" role="img" aria-labelledby="mods-map-title mods-map-desc">
+<svg class="lab-map ai-map mods-map" viewBox="0 0 1000 {{ add $ly 150 }}" role="img" aria-labelledby="mods-map-title mods-map-desc">
   <title id="mods-map-title">Map of the modding plane</title>
-  <desc id="mods-map-desc">A person approves the plan and the install, tests in game and uploads to Nexus. {{ len $agents }} agents build in a cloud sandbox; files are hash-checked onto the PC, where the agent drives REDkit and an install script into the game folder. A {{ len $pipe }}-step pipeline runs underneath with {{ $n := 0 }}{{ range $pipe }}{{ if .gate }}{{ $n = add $n 1 }}{{ end }}{{ end }}{{ $n }} human gates. Each box opens a panel below the map.</desc>
+  <desc id="mods-map-desc">I approve the plan and every install, test in game and upload to Nexus by hand. My concept art becomes AI reference images and, on a local GPU running Hunyuan3D 2.1 offline, 3D shape references. {{ len $agents }} agents, one at a time, build in a cloud sandbox; files are hash-checked onto my PC, where the agent drives the game's modding tools and a reviewed install script into the game folder. A {{ len $pipe }}-step pipeline runs underneath with {{ $gates }} human gates. Each box opens a panel below the map.</desc>
   <defs>
     <marker id="mm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" class="lm-arrowhead"/>
     </marker>
   </defs>
 
-  {{- /* The person */}}
+  {{- /* Me */}}
   <a href="{{ $base }}#mm-me" class="lm-node mm-node mm-node-me" aria-label="Me: open details">
-    <title>Me — the plan, the install, the test and the upload are a person's.</title>
-    <rect x="20" y="24" width="180" height="112" rx="10"/>
+    <title>Me — the plan, the installs, the test and the upload are mine.</title>
+    <rect x="20" y="24" width="180" height="{{ $meH }}" rx="10"/>
     <text class="lm-title" x="32" y="46">🧑 Me</text>
-    <text class="lm-sub" x="32" y="64">approve the plan</text>
-    <text class="lm-sub" x="32" y="80">approve the install</text>
-    <text class="lm-sub" x="32" y="96">test in game, report back</text>
-    <text class="lm-sub" x="32" y="112">upload to Nexus, by hand</text>
+    {{- range $i, $p := $d.person }}
+    <text class="lm-sub" x="32" y="{{ add 64 (mul $i 16) }}">{{ $p }}</text>
+    {{- end }}
+  </a>
+
+  {{- /* Asset sources, under Me */}}
+  <line class="lm-link lm-dashed" x1="110" y1="{{ add 24 $meH }}" x2="110" y2="{{ $asY }}" marker-end="url(#mm-arrow)"/>
+  <a href="{{ $base }}#mm-assets" class="lm-node mm-node mm-node-assets" aria-label="Asset sources: open details">
+    <title>Asset sources — {{ $d.assets.blurb }}</title>
+    <rect x="20" y="{{ $asY }}" width="180" height="{{ $asH }}" rx="10"/>
+    <text class="lm-title" x="32" y="{{ add $asY 22 }}">🎨 Asset sources</text>
+    {{- range $i, $s := $d.assets.steps }}
+    <text class="lm-sub" x="32" y="{{ add $asY (add 40 (mul $i 16)) }}">{{ if gt $i 0 }}→ {{ end }}{{ $s.label }}</text>
+    {{- end }}
   </a>
 
   {{- /* Agents */}}
-  {{- $ah := add 46 (mul (len $agents) 46) }}
   <a href="{{ $base }}#mm-agents" class="lm-region mm-node mm-node-agents" aria-label="Agents: open details">
-    <title>Agents — two that can build, never at once; subagents for the parallel work; one reviewer that builds nothing.</title>
-    <rect x="230" y="24" width="240" height="{{ $ah }}" rx="12"/>
+    <title>Agents — {{ delimit $d.rules " " }}</title>
+    <rect x="230" y="24" width="240" height="{{ $agH }}" rx="12"/>
     <text class="lm-title" x="244" y="46">🤖 Agents · {{ len $agents }}</text>
-    <text class="lm-sub" x="244" y="62">one builds at a time · different powers</text>
+    <text class="lm-sub" x="244" y="62">one at a time · different powers</text>
   </a>
   {{- range $i, $a := $agents }}
     {{- partial "inline/mm_agent.html" (dict "a" $a "i" $i "base" $base "x" 242 "y" (add 72 (mul $i 46)) "w" 216) }}
@@ -70,32 +93,49 @@
   <line class="lm-link lm-dashed" x1="230" y1="110" x2="200" y2="110" marker-end="url(#mm-arrow)"/>
   <text class="lm-label" x="196" y="124">proposes</text>
 
+  {{- /* Local GPU, under the agents: its own box */}}
+  <a href="{{ $base }}#mm-gpu" class="lm-node mm-node mm-node-gpu" aria-label="{{ $d.gpu.name }}: open details">
+    <title>{{ $d.gpu.name }} — {{ $d.gpu.what }}</title>
+    <rect x="230" y="{{ $gpuY }}" width="220" height="{{ $gpuH }}" rx="10"/>
+    <text class="lm-title" x="242" y="{{ add $gpuY 22 }}">🧊 {{ $d.gpu.name }}</text>
+    {{- range $i, $t := $d.gpu.tags }}
+    <text class="lm-sub" x="242" y="{{ add $gpuY (add 40 (mul $i 16)) }}">{{ $t }}</text>
+    {{- end }}
+  </a>
+  {{- $refY := add $gpuY 14 }}
+  <line class="lm-link" x1="200" y1="{{ $refY }}" x2="230" y2="{{ $refY }}" marker-end="url(#mm-arrow)"/>
+  <line class="lm-link" x1="340" y1="{{ $gpuY }}" x2="340" y2="{{ add 24 $agH }}" marker-end="url(#mm-arrow)"/>
+  <text class="lm-label" x="348" y="{{ sub $gpuY 8 }}">shape refs</text>
+
   {{- /* Sandbox and Nexus, middle column */}}
+  {{- /* Sandbox items, two to a line so the box grows with the list. */ -}}
+  {{- $sbItems := $d.sandbox.items }}
+  {{- $sbLines := div (add (len $sbItems) 1) 2 }}
+  {{- $sbH := add 48 (mul $sbLines 16) }}
+  {{- $nxY := add 24 (add $sbH 20) }}
   <a href="{{ $base }}#mm-sandbox" class="lm-node mm-node mm-node-sandbox" aria-label="Cloud sandbox: open details">
-    <title>Cloud sandbox — the heavy work: meshes, textures, cloth, renders, analysis.</title>
-    <rect x="500" y="24" width="220" height="96" rx="10"/>
+    <title>Cloud sandbox — {{ $d.sandbox.blurb }}</title>
+    <rect x="500" y="24" width="220" height="{{ $sbH }}" rx="10"/>
     <text class="lm-title" x="512" y="46">☁ Cloud sandbox</text>
-    <text class="lm-sub" x="512" y="64">procedural meshes · 4K textures</text>
-    <text class="lm-sub" x="512" y="80">cloth assets · renders · analysis</text>
-    <text class="lm-sub" x="512" y="96">CDPR-based inputs only</text>
+    {{- range $k, $i := seq 0 2 (sub (len $sbItems) 1) }}
+    <text class="lm-sub" x="512" y="{{ add 64 (mul $k 16) }}">{{ delimit (first 2 (after $i $sbItems)) " · " }}</text>
+    {{- end }}
   </a>
   <line class="lm-link" x1="470" y1="60" x2="500" y2="60" marker-end="url(#mm-arrow)"/>
   <text class="lm-label" x="472" y="54">builds</text>
   <a href="{{ $base }}#mm-nexus" class="lm-node mm-node mm-node-nexus" aria-label="Nexus Mods: open details">
-    <title>Nexus Mods — published work, every upload by hand.</title>
-    <rect x="500" y="150" width="220" height="80" rx="10"/>
-    <text class="lm-title" x="512" y="172">🌐 Nexus Mods</text>
-    <text class="lm-sub" x="512" y="190">uploaded by hand, never by an agent</text>
-    <text class="lm-sub" x="512" y="206">licence windows accepted by hand</text>
+    <title>Nexus Mods — every upload by hand, never by an agent.</title>
+    <rect x="500" y="{{ $nxY }}" width="220" height="64" rx="10"/>
+    <text class="lm-title" x="512" y="{{ add $nxY 22 }}">🌐 Nexus Mods</text>
+    <text class="lm-sub" x="512" y="{{ add $nxY 40 }}">uploads by hand, never by an agent</text>
   </a>
 
-  {{- /* The PC */}}
-  {{- $pch := add 46 (mul (len $pc) 46) }}
-  <a href="{{ $base }}#mm-pc" class="lm-region mm-node mm-node-pc" aria-label="Bill's PC: open details">
-    <title>Bill's PC — reached through the desktop app link; four surfaces, each with a rule.</title>
-    <rect x="750" y="24" width="230" height="{{ $pch }}" rx="12"/>
-    <text class="lm-title" x="764" y="46">💻 Bill's PC</text>
-    <text class="lm-sub" x="764" y="62">through the desktop app link</text>
+  {{- /* My PC */}}
+  <a href="{{ $base }}#mm-pc" class="lm-region mm-node mm-node-pc" aria-label="My PC: open details">
+    <title>My PC — {{ len $pc }} surfaces the agent can reach, each with a rule.</title>
+    <rect x="750" y="24" width="230" height="{{ $pcH }}" rx="12"/>
+    <text class="lm-title" x="764" y="46">💻 My PC</text>
+    <text class="lm-sub" x="764" y="62">{{ len $pc }} surfaces, each with a rule</text>
   </a>
   {{- range $i, $s := $pc }}
   {{- $y := add 72 (mul $i 46) }}
@@ -103,26 +143,24 @@
     <title>{{ $s.name }} — {{ $s.what }}</title>
     <rect x="762" y="{{ $y }}" width="206" height="40" rx="7"/>
     <text class="am-name" x="772" y="{{ add $y 17 }}">{{ $s.icon }} {{ $s.name }}</text>
-    <text class="am-badge mm-rule" x="772" y="{{ add $y 32 }}">{{ if eq $s.key "game" }}WRITES ONLY VIA THE INSTALL SCRIPT{{ else if eq $s.key "vortex" }}ON-SCREEN, WITH APPROVAL{{ else if eq $s.key "redkit" }}IMPORT · COOK · PACK{{ else }}ASSETS LAND HERE{{ end }}</text>
+    <text class="am-badge mm-rule" x="772" y="{{ add $y 32 }}">{{ $s.badge | upper }}</text>
   </a>
   {{- end }}
   <line class="lm-link" x1="720" y1="60" x2="750" y2="60" marker-end="url(#mm-arrow)"/>
-  <text class="lm-label" x="721" y="54">md5</text>
-  <line class="lm-link lm-dashed" x1="750" y1="190" x2="720" y2="190" marker-end="url(#mm-arrow)"/>
-  {{- /* The agent drives the PC's tools: out of the agents box, under Nexus, up into the PC. */ -}}
-  {{- $pbottom := add 24 $pch }}
-  <polyline class="lm-link lm-dashed" points="350,{{ add 24 $ah }} 350,{{ add $pbottom 24 }} 865,{{ add $pbottom 24 }} 865,{{ $pbottom }}" fill="none" marker-end="url(#mm-arrow)"/>
-  <text class="lm-label" x="362" y="{{ add $pbottom 18 }}">drives REDkit and the install script, inside the approved plan</text>
+  <text class="lm-label" x="721" y="54">sha-256</text>
+  <line class="lm-link lm-dashed" x1="750" y1="{{ add $nxY 32 }}" x2="720" y2="{{ add $nxY 32 }}" marker-end="url(#mm-arrow)"/>
+  {{- /* The agent drives the PC's tools: out of the agents box, past the GPU, under Nexus, up into the PC. */ -}}
+  <polyline class="lm-link lm-dashed" points="462,{{ add 24 $agH }} 462,{{ $laneY }} 865,{{ $laneY }} 865,{{ $pcBottom }}" fill="none" marker-end="url(#mm-arrow)"/>
+  <text class="lm-label" x="474" y="{{ sub $laneY 6 }}">drives the tools and installs, inside the approved plan</text>
 
   {{- /* Pipeline lane */}}
   {{- $n := len $pipe }}
   {{- $cw := div (sub 940 (mul (sub $n 1) 14)) $n }}
-  {{- $ly := add $pbottom 50 }}
   <a href="{{ $base }}#mm-pipe" class="lm-region mm-node mm-node-pipe" aria-label="The pipeline: open details">
-    <title>From a plan to the game folder — {{ $n }} steps, three of them a person.</title>
+    <title>From a plan to the game folder — {{ $n }} steps, {{ $gates }} of them a person.</title>
     <rect x="20" y="{{ $ly }}" width="960" height="112" rx="12"/>
     <text class="lm-title" x="34" y="{{ add $ly 22 }}">🧵 From a plan to the game folder · {{ $n }} steps</text>
-    <text class="lm-sub" x="34" y="{{ add $ly 38 }}">hashes on every transfer, a gate that checks the output rather than trusting the builder, a person at the start, the install and the end</text>
+    <text class="lm-sub" x="34" y="{{ add $ly 38 }}">a hash on every transfer, a gate that checks the output rather than trusting the builder, me at the plan, the install and the test</text>
   </a>
   {{- range $i, $s := $pipe }}
   {{- $x := add 30 (mul $i (add $cw 14)) }}
@@ -138,7 +176,7 @@
 
   <text class="lm-foot" x="20" y="{{ add $ly 140 }}">Generated from data/mods.yaml · {{ len $agents }} agents, {{ len $pc }} surfaces on the PC, {{ $n }} steps · outlined boxes are human gates · click any box for what it does</text>
 </svg>
-<figcaption class="lab-map-cap">Outlined steps are where a person is required: the plan, the install and the test. Click any box and its panel opens below.</figcaption>
+<figcaption class="lab-map-cap">Outlined steps are where I'm required: the plan, the install and the test. Click any box and its panel opens below.</figcaption>
 </figure>
 
 <div class="am-details" id="mm-details">
@@ -148,16 +186,28 @@
 
   <section class="am-detail" id="mm-me" aria-label="Me">
     <h3 class="am-detail-title">🧑 Me</h3>
-    <p class="am-detail-what">The places a person is required, and no agent supplies any of them.</p>
+    <p class="am-detail-what">The places a person is required. No agent supplies any of them.</p>
     <h4>What stays mine</h4>
     <ul>{{ range $d.person }}<li>{{ . }}</li>{{ end }}</ul>
     <h4>In the pipeline</h4>
     <ul>{{ range $i, $s := $pipe }}{{ if $s.gate }}<li><a href="{{ $base }}#mm-stage-{{ $i }}" class="am-detail-ref"><b>Step {{ add $i 1 }}, {{ $s.stage }}</b></a> — {{ $s.what }}</li>{{ end }}{{ end }}</ul>
   </section>
 
+  <section class="am-detail" id="mm-assets" aria-label="Asset sources">
+    <h3 class="am-detail-title">🎨 Asset sources</h3>
+    <p class="am-detail-what">{{ $d.assets.blurb }}</p>
+    <h4>From concept to reference</h4>
+    <ol class="am-detail-steps">{{ range $d.assets.steps }}<li>{{ .what }}</li>{{ end }}</ol>
+    <p class="am-detail-what mods-credit">{{ $d.credit }}</p>
+    <p class="am-detail-link"><a href="{{ $base }}#mm-gpu" class="am-detail-ref">The local GPU &rarr;</a></p>
+  </section>
+
   <section class="am-detail" id="mm-agents" aria-label="Agents">
     <h3 class="am-detail-title">🤖 Agents · {{ len $agents }}</h3>
-    <p class="am-detail-what">Two agents that can build, never at the same time: they hand over through a shared handoff log. Subagents take the parallel work. One reviewer builds nothing.</p>
+    <p class="am-detail-what">Different powers, and only one works at a time.</p>
+    <h4>The rules</h4>
+    <ul>{{ range $d.rules }}<li>{{ . }}</li>{{ end }}</ul>
+    <h4>The agents</h4>
     <ul>{{ range $i, $a := $agents }}<li><a href="{{ $base }}#mm-agent-{{ $i }}" class="am-detail-ref">{{ $a.icon }} {{ $a.name }}</a> — {{ $a.mutate }}</li>{{ end }}</ul>
   </section>
 
@@ -169,22 +219,30 @@
     <h4>Where it acts</h4>
     <ol class="am-detail-steps">{{ range $j, $s := $pipe }}{{ if in $a.stages $s.stage }}<li{{ if $s.gate }} class="am-detail-gate"{{ end }}><a href="{{ $base }}#mm-stage-{{ $j }}" class="am-detail-ref"><b>{{ add $j 1 }} · {{ $s.stage }}</b></a> — {{ $s.what }}</li>{{ end }}{{ end }}</ol>
     {{- end }}
-    {{- with $a.note }}<h4>Where it acts</h4><p class="am-detail-what">{{ . }}</p>{{ end }}
   </section>
   {{- end }}
+
+  <section class="am-detail" id="mm-gpu" aria-label="{{ $d.gpu.name }}">
+    <h3 class="am-detail-title">🧊 {{ $d.gpu.name }} <span class="am-detail-badge">{{ delimit $d.gpu.tags " · " }}</span></h3>
+    <p class="am-detail-what">{{ $d.gpu.what }}</p>
+    <h4>The rules</h4>
+    <ul>{{ range $d.gpu.rules }}<li>{{ . }}</li>{{ end }}</ul>
+    <p class="am-detail-what mods-credit">{{ $d.credit }}</p>
+    {{- range $i, $s := $pipe }}{{ if $s.ai }}<p class="am-detail-link"><a href="{{ $base }}#mm-stage-{{ $i }}" class="am-detail-ref">Where it's used: step {{ add $i 1 }}, {{ $s.stage }} &rarr;</a></p>{{ end }}{{ end }}
+  </section>
 
   <section class="am-detail" id="mm-sandbox" aria-label="Cloud sandbox">
     <h3 class="am-detail-title">☁ Cloud sandbox</h3>
     <p class="am-detail-what">{{ $d.sandbox.blurb }}</p>
-    <h4>What is built there</h4>
+    <h4>What runs there</h4>
     <ul>{{ range $d.sandbox.items }}<li>{{ . }}</li>{{ end }}</ul>
     <h4>Leaving the sandbox</h4>
     <p class="am-detail-what">{{ $d.sandbox.transfer }}</p>
   </section>
 
-  <section class="am-detail" id="mm-pc" aria-label="Bill's PC">
-    <h3 class="am-detail-title">💻 Bill's PC</h3>
-    <p class="am-detail-what">{{ $d.setup.game }}. Reached through the Claude desktop app link. Four surfaces, each with its own rule.</p>
+  <section class="am-detail" id="mm-pc" aria-label="My PC">
+    <h3 class="am-detail-title">💻 My PC</h3>
+    <p class="am-detail-what">{{ len $pc }} surfaces the agent can reach, each with its own rule.</p>
     <h4>Surfaces</h4>
     <ul>{{ range $pc }}<li><a href="{{ $base }}#mm-{{ .key }}" class="am-detail-ref">{{ .icon }} {{ .name }}</a> — {{ .rule }}</li>{{ end }}</ul>
     <h4>Never</h4>
@@ -197,19 +255,19 @@
     <p class="am-detail-what">{{ .what }}</p>
     <h4>The rule</h4>
     <p class="am-detail-what">{{ .rule }}</p>
-    <p class="am-detail-link"><a href="{{ $base }}#mm-pc" class="am-detail-ref">&larr; The PC</a></p>
+    <p class="am-detail-link"><a href="{{ $base }}#mm-pc" class="am-detail-ref">&larr; My PC</a></p>
   </section>
   {{- end }}
 
   <section class="am-detail" id="mm-nexus" aria-label="Nexus Mods">
     <h3 class="am-detail-title">🌐 Nexus Mods</h3>
-    <p class="am-detail-what">Publishing is not the agent's. Every upload is by hand, and so is every REDkit licence window. The published mods themselves are on the profile.</p>
+    <p class="am-detail-what">Publishing is not the agent's job. Every upload is by hand.</p>
     <p class="am-detail-link"><a href="{{ $d.nexus }}" rel="me noopener" target="_blank">The profile &rarr;</a></p>
   </section>
 
   <section class="am-detail" id="mm-pipe" aria-label="The pipeline">
     <h3 class="am-detail-title">🧵 From a plan to the game folder</h3>
-    <p class="am-detail-what">The same shape as the lab's pipeline: hashes on every transfer, a gate that checks the output rather than trusting the builder, and a person at the start, the install and the end.</p>
+    <p class="am-detail-what">{{ $n }} steps, the same shape as the lab's pipeline. {{ $gates }} of them are me.</p>
     <h4>The process</h4>
     <ol class="am-detail-steps">{{ range $i, $s := $pipe }}<li{{ if $s.gate }} class="am-detail-gate"{{ end }}><a href="{{ $base }}#mm-stage-{{ $i }}" class="am-detail-ref"><b>{{ $s.stage }}</b></a> — {{ $s.what }}</li>{{ end }}</ol>
   </section>
@@ -218,6 +276,12 @@
   <section class="am-detail" id="mm-stage-{{ $i }}" aria-label="Step {{ add $i 1 }}: {{ $s.stage }}">
     <h3 class="am-detail-title">Step {{ add $i 1 }} of {{ len $pipe }} · {{ $s.stage }}{{ if $s.gate }} <span class="am-detail-badge">human gate</span>{{ end }}</h3>
     <p class="am-detail-what">{{ $s.what }}</p>
+    {{- with $s.detail }}
+    <h4>In detail</h4>
+    <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+    {{- end }}
+    {{- with $s.note }}<p class="am-detail-what"><b>Note.</b> {{ . }}</p>{{ end }}
+    {{- if $s.ai }}<p class="am-detail-what mods-credit">{{ $d.credit }}</p>{{ end }}
     <h4>Who acts here</h4>
     <ul>
       {{- range $k, $a := $agents }}{{ if and $a.stages (in $a.stages $s.stage) }}<li><a href="{{ $base }}#mm-agent-{{ $k }}" class="am-detail-ref">{{ $a.icon }} {{ $a.name }}</a> — {{ $a.mutate }}</li>{{ end }}{{ end }}
