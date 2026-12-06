@@ -1,7 +1,7 @@
 ---
 title: "CV"
 layout: cv
-description: "Billal Rehmani — IT student specialising in networking and cybersecurity, Australia. Five TAFE qualifications, a self-built home lab, and the write-ups to show for it."
+description: "Billal Rehmani — IT student specialising in networking and cybersecurity, Australia. Five completed TAFE qualifications, a self-built home lab, and the write-ups to show for it."
 ShowToc: false
 hideMeta: true
 comments: false
@@ -12,19 +12,23 @@ comments: false
 # its skills folded into `skills`, and "Team leadership" in `strengths`. Every
 # line of that comes from the project's own write-up at content/tafe-soc/,
 # not from the resume.
+# Updated 2026-12-06 at Bill's request: the 2026 diploma is finished, so the
+# "current" education entry and the summary now read as complete. "IT student"
+# stays on purpose — Bill's choice, not a status claim.
 name: "Billal Rehmani"
 headline: "IT student · networking & cybersecurity"
 location: "Australia"
 summary: >-
-  IT student specialising in networking and cybersecurity, with five TAFE qualifications and
-  a self-built home lab I use to turn coursework into working systems. I design, deploy and
+  IT student specialising in networking and cybersecurity, with five completed TAFE
+  qualifications — most recently a Diploma in Cybersecurity & Networking (2026) — and a
+  self-built home lab I use to turn coursework into working systems. I design, deploy and
   troubleshoot production-style infrastructure — firewalls, identity, monitoring, and
   intrusion detection — and document each build on this blog. Comfortable working
   methodically through complex, multi-layered problems, and fluent with modern AI-assisted
   development tools. Currently seeking an entry-level networking, security, or IT support
   role where I can apply this hands-on experience and keep growing.
 education:
-  - when: "Feb 2026 – Dec 2026 · current"
+  - when: "completed 2026"
     what: "Diploma — Cybersecurity & Networking"
     where: "TAFE NSW"
     note: "Capstone: team lead for a group of five, designing, building and then attacking and defending a nine-zone SOC network on Proxmox. Details under Capstone project, above."

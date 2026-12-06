@@ -13,8 +13,8 @@ timeline:
     what: "A teacher introduced me to Claude; it became part of my daily workflow"
   - when: "2026"
     what: "Documenting real projects publicly on billsblog.dev"
-  - when: "~Q4 2026"
-    what: "Diploma in Cyber Security (expected)"
+  - when: "2026"
+    what: "Completed a Diploma in Cyber Security"
 skillgroups:
   - name: "Networking"
     icon: "🌐"
@@ -47,7 +47,7 @@ cover:
 
 ## Who I Am
 
-I'm Billal, an IT student based in Australia with nearly six years in the field. I'm currently completing a Diploma in Cyber Security, with graduation set for late 2026.
+I'm Billal, an IT student based in Australia with nearly six years in the field. I've just finished a Diploma in Cyber Security at TAFE.
 
 My main interests span networking, cybersecurity, virtualisation, Linux, and gaming — and more often than not, several of those overlap in the same project.
 

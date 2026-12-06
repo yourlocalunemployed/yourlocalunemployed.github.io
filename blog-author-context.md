@@ -4,7 +4,7 @@ Background and voice for Claude Code when drafting/editing posts for this blog.
 Referenced from CLAUDE.md so it loads every session.
 
 ## Who's writing
-- IT student (TAFE NSW), focused on networking and cybersecurity over heavy programming.
+- IT student (TAFE NSW; Diploma in Cybersecurity & Networking completed 2026), focused on networking and cybersecurity over heavy programming. "IT student" is how Bill describes himself on purpose — keep it.
 - Building toward roles/certs in that space (Network+, Security+ on the radar).
 - Comfortable on Linux — daily Debian use, custom dev, self-hosting, system tinkering.
 - High-end gaming PC (RTX 4090). Hands-on, project-driven learner.
