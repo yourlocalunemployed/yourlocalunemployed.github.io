@@ -45,7 +45,7 @@ sections:
       - "**Homepage dashboard** — gethomepage, live, pulling container status across the whole lab"
       - "**n8n automation** — deployed, two workflows running: a nightly backup watchdog and a patch-report notifier"
       - "**AdGuard Home** — DNS filtering and ad-blocking for the network"
-      - "**Game modding with agents** — Claude is now the main modding agent across projects, with Codex kept as standby/failover; full catalogue on [/mods/](/mods/)"
+      - "**Game modding with agents** — Claude is now the main modding agent across projects, with Codex kept as standby/failover; the workflow on [/mods/](/mods/)"
       - "**Phantom Blade Zero** — its own active project now: a 'Shadow Dodge' mod released publicly on Nexus (Nov 2026), and a Sasuke-inspired shinobi outfit for the character Soul (red/black, gold ornaments) in build for public release once every phase is finished — compiling Unreal Engine 5.7 from source for the custom-asset work"
       - "**Witcher 3** — 'Battle Fury', a standalone Geralt rage mod, is out on Nexus and well received (now taking user feature requests); building 'Berserker Katana', a matching standalone golden-blade weapon mod. Earlier releases — Geralt Red Blink, Shades of Iron Remastered, and the SPT ports — stay up"
 

@@ -1,15 +1,12 @@
 {{- define "main" }}
-{{- /* /mods/ — modding with agents. Everything on the page comes from
-       data/mods.yaml; the counts are derived here, never typed. The sections
-       reuse the /ai/ page's classes (agents, pipeline, posture cards) so the
-       two planes read the same way, with a small block of mod-specific CSS. */ -}}
+{{- /* /mods/ — modding with agents, as a method: the agents, what they may
+       touch, and the pipeline. It deliberately lists no individual mods
+       (Bill's call, 2026-12-06); published work is on the Nexus profile.
+       Everything comes from data/mods.yaml and the counts are derived here,
+       never typed. The sections reuse the /ai/ page's classes so the two
+       planes read the same way. */ -}}
 {{- $d := hugo.Data.mods }}
-{{- $total := 0 }}{{ $public := 0 }}{{ $released := 0 }}
-{{- range $d.games }}{{ range .mods }}
-  {{- $total = add $total 1 }}
-  {{- if not .private }}{{ $public = add $public 1 }}{{ end }}
-  {{- if eq .state "released" }}{{ $released = add $released 1 }}{{ end }}
-{{- end }}{{ end }}
+{{- $gates := len (where (where $d.pipeline "gate" true) "gate" "!=" nil) }}
 {{ partial "matrix_bg.html" . }}
 <div class="lab-page mods-page">
   <header class="page-header">
@@ -17,7 +14,7 @@
     <h1>{{ .Title }}</h1>
     {{- if .Description }}<div class="post-description">{{ .Description }}</div>{{ end }}
     <div class="mods-links">
-      <a href="{{ $d.nexus }}" rel="me noopener" target="_blank">Nexus Mods profile &rarr;</a>
+      <a href="{{ $d.nexus }}" rel="me noopener" target="_blank">Published mods on Nexus &rarr;</a>
       <a href="{{ "/ai/" | relURL }}">The lab's AI plane &rarr;</a>
     </div>
   </header>
@@ -26,11 +23,11 @@
   <div class="post-content md-content projects-intro">{{ .Content }}</div>
   {{- end }}
 
-  <div class="mods-figures" aria-label="Counts, derived from the catalogue">
-    <div class="mods-figure"><b>{{ $total }}</b><span>entries across {{ len $d.games }} games</span></div>
-    <div class="mods-figure"><b>{{ $released }}</b><span>released</span></div>
-    <div class="mods-figure"><b>{{ sub $total $public }}</b><span>private: built for one game folder</span></div>
-    <div class="mods-figure"><b>{{ len (where (where $d.pipeline "gate" true) "gate" "!=" nil) }}</b><span>of {{ len $d.pipeline }} pipeline steps are a person</span></div>
+  <div class="mods-figures" aria-label="Counts, derived from the workflow">
+    <div class="mods-figure"><b>{{ len $d.agents }}</b><span>agents in the workflow</span></div>
+    <div class="mods-figure"><b>{{ len $d.pipeline }}</b><span>steps from a plan to the game folder</span></div>
+    <div class="mods-figure"><b>{{ $gates }}</b><span>of those steps are a person</span></div>
+    <div class="mods-figure"><b>{{ len $d.access.cannot }}</b><span>hard limits the agent never crosses</span></div>
   </div>
 
   <section class="labp-section">
@@ -87,98 +84,6 @@
       </li>
       {{- end }}
     </ol>
-  </section>
-  {{- end }}
-
-  {{- range $d.games }}
-  <section class="labp-section mods-game">
-    <h2 class="labp-h2"><span class="mods-game-ico" aria-hidden="true">{{ .icon }}</span> {{ .name }} <span class="mods-game-count">· {{ len .mods }}</span></h2>
-    {{- with .note }}<p class="labp-lead">{{ . }}</p>{{ end }}
-    <div class="mods-grid">
-      {{- range .mods }}
-      <article class="mods-card mods-card-{{ .state }}{{ if .private }} mods-card-private{{ end }}">
-        <div class="mods-card-top">
-          <h3 class="mods-name">{{ .name }}</h3>
-          <span class="mods-pills">
-            <span class="mods-pill mods-pill-{{ .state }}">{{ .state }}</span>
-            {{- if .private }}<span class="mods-pill mods-pill-private">private</span>{{ end }}
-            {{- if eq .kind "audit" }}<span class="mods-pill mods-pill-kind">audit, not a mod</span>{{ end }}
-          </span>
-          <div class="mods-foot">
-            {{- if .private }}
-            <span class="mods-foot-muted">Not public</span>
-            {{- else if .link }}
-            <a href="{{ .link }}" rel="noopener" target="_blank">On Nexus &rarr;</a>{{ with .link_title }} <span class="mods-foot-muted">as &ldquo;{{ . }}&rdquo;</span>{{ end }}
-            {{- else if .public }}
-            <span class="mods-foot-muted">On Nexus</span>
-            {{- end }}
-            {{- with .posts }}
-            {{- range . }}<a href="{{ .path | relURL }}">{{ .label }} &rarr;</a>{{ end }}
-            {{- else }}
-            <span class="mods-foot-muted">No post yet</span>
-            {{- end }}
-          </div>
-        </div>
-        {{- /* Three columns, always: what it is, what had to be fixed, images.
-               An empty column says so in one muted line rather than collapsing,
-               so every block has the same shape and the gaps go where they
-               belong: in a column, not beside a card. */ -}}
-        <div class="mods-card-body">
-          <div class="mods-col mods-col-about">
-            <span class="labp-post-aspect">What it is</span>
-            <p class="mods-what">{{ .what }}</p>
-            <p class="mods-status">{{ .status }}</p>
-            <dl class="mods-meta">
-              {{- with .tested }}<div><dt>Tested against</dt><dd>{{ . }}</dd></div>{{ end }}
-              {{- with .agents }}<div><dt>Agents</dt><dd>{{ . }}</dd></div>{{ end }}
-            </dl>
-          </div>
-          <div class="mods-col mods-col-fixes">
-            <span class="labp-post-aspect">What had to be fixed</span>
-            {{- with .fixes }}
-            <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
-            {{- else }}
-            <p class="mods-empty">{{ if eq .state "hold" }}Nothing built yet.{{ else }}Nothing recorded for this one.{{ end }}</p>
-            {{- end }}
-          </div>
-          <div class="mods-col mods-col-images">
-            <span class="labp-post-aspect">Images{{ with .images }} · {{ len . }}{{ end }}</span>
-            {{- with .images }}
-            <div class="mods-gallery">
-              {{- range . }}
-              <figure>
-                <img src="{{ printf "/images/mods/%s-thumb.jpg" .src | relURL }}" alt="{{ .alt }}" loading="lazy" decoding="async">
-                <figcaption>{{ .caption }}</figcaption>
-              </figure>
-              {{- end }}
-            </div>
-            {{- else }}
-            <p class="mods-empty">None yet.</p>
-            {{- end }}
-          </div>
-        </div>
-      </article>
-      {{- end }}
-    </div>
-  </section>
-  {{- end }}
-
-  {{- with $d.experimental }}
-  <section class="labp-section">
-    <h2 class="labp-h2">Still experimental</h2>
-    <p class="labp-lead">The parts that are not proven yet, stated plainly.</p>
-    <ul class="ai-limits">
-      {{- range . }}<li>{{ . }}</li>{{ end }}
-    </ul>
-  </section>
-  {{- end }}
-
-  {{- with $d.next }}
-  <section class="labp-section">
-    <h2 class="labp-h2">Next</h2>
-    <ul class="ai-limits">
-      {{- range . }}<li>{{ . }}</li>{{ end }}
-    </ul>
   </section>
   {{- end }}
 

@@ -8,14 +8,14 @@
 
        Panel content is data: the agents, their stages, the person's gates,
        the sandbox, the PC's surfaces with their rules, the pipeline, and the
-       public mods for the Nexus box. Shares the lm-* and am-* styles. */ -}}
+       Nexus profile link. The page no longer lists individual mods (Bill's
+       call, 2026-12-06): published work lives on Nexus. Shares the lm-* and
+       am-* styles. */ -}}
 {{- $d := hugo.Data.mods }}
 {{- $agents := $d.agents }}
 {{- $pipe := $d.pipeline }}
 {{- $pc := $d.pc }}
 {{- $base := .RelPermalink }}
-{{- $public := slice }}
-{{- range $d.games }}{{ range .mods }}{{ if and .link (not .private) }}{{ $public = $public | append . }}{{ end }}{{ end }}{{ end }}
 {{- define "_partials/inline/mm_agent.html" }}
 {{- $a := .a }}
 <a href="{{ .base }}#mm-agent-{{ .i }}" class="lm-chip am-agent am-{{ $a.class }} mm-node mm-node-agent-{{ .i }}" aria-label="{{ $a.name }}: open details">
@@ -82,9 +82,9 @@
   <line class="lm-link" x1="470" y1="60" x2="500" y2="60" marker-end="url(#mm-arrow)"/>
   <text class="lm-label" x="472" y="54">builds</text>
   <a href="{{ $base }}#mm-nexus" class="lm-node mm-node mm-node-nexus" aria-label="Nexus Mods: open details">
-    <title>Nexus Mods — {{ len $public }} mods public, every one uploaded by hand.</title>
+    <title>Nexus Mods — published work, every upload by hand.</title>
     <rect x="500" y="150" width="220" height="80" rx="10"/>
-    <text class="lm-title" x="512" y="172">🌐 Nexus Mods · {{ len $public }} public</text>
+    <text class="lm-title" x="512" y="172">🌐 Nexus Mods</text>
     <text class="lm-sub" x="512" y="190">uploaded by hand, never by an agent</text>
     <text class="lm-sub" x="512" y="206">licence windows accepted by hand</text>
   </a>
@@ -136,7 +136,7 @@
   {{- if lt (add $i 1) $n }}<line class="lm-link" x1="{{ add $x $cw }}" y1="{{ add $y 20 }}" x2="{{ add $x (add $cw 14) }}" y2="{{ add $y 20 }}" marker-end="url(#mm-arrow)"/>{{ end }}
   {{- end }}
 
-  <text class="lm-foot" x="20" y="{{ add $ly 140 }}">Generated from data/mods.yaml · {{ len $agents }} agents, {{ len $pc }} surfaces on the PC, {{ $n }} steps, {{ len $public }} mods public · outlined boxes are human gates · click any box for what it does</text>
+  <text class="lm-foot" x="20" y="{{ add $ly 140 }}">Generated from data/mods.yaml · {{ len $agents }} agents, {{ len $pc }} surfaces on the PC, {{ $n }} steps · outlined boxes are human gates · click any box for what it does</text>
 </svg>
 <figcaption class="lab-map-cap">Outlined steps are where a person is required: the plan, the install and the test. Click any box and its panel opens below.</figcaption>
 </figure>
@@ -203,9 +203,7 @@
 
   <section class="am-detail" id="mm-nexus" aria-label="Nexus Mods">
     <h3 class="am-detail-title">🌐 Nexus Mods</h3>
-    <p class="am-detail-what">Publishing is not the agent's. Every upload is by hand, and so is every REDkit licence window.</p>
-    <h4>Public</h4>
-    <ul>{{ range $public }}<li><a href="{{ .link }}" rel="noopener" target="_blank">{{ .name }}</a>{{ with .link_title }} — as &ldquo;{{ . }}&rdquo;{{ end }}</li>{{ end }}</ul>
+    <p class="am-detail-what">Publishing is not the agent's. Every upload is by hand, and so is every REDkit licence window. The published mods themselves are on the profile.</p>
     <p class="am-detail-link"><a href="{{ $d.nexus }}" rel="me noopener" target="_blank">The profile &rarr;</a></p>
   </section>
 
@@ -214,8 +212,6 @@
     <p class="am-detail-what">The same shape as the lab's pipeline: hashes on every transfer, a gate that checks the output rather than trusting the builder, and a person at the start, the install and the end.</p>
     <h4>The process</h4>
     <ol class="am-detail-steps">{{ range $i, $s := $pipe }}<li{{ if $s.gate }} class="am-detail-gate"{{ end }}><a href="{{ $base }}#mm-stage-{{ $i }}" class="am-detail-ref"><b>{{ $s.stage }}</b></a> — {{ $s.what }}</li>{{ end }}</ol>
-    <h4>Still experimental</h4>
-    <ul>{{ range $d.experimental }}<li>{{ . }}</li>{{ end }}</ul>
   </section>
 
   {{- range $i, $s := $pipe }}

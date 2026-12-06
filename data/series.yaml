@@ -75,5 +75,5 @@ build-and-battle:
 # would not have fitted. Named after the subject now, per the series rule.
 game-modding:
   icon: "🎮"
-  blurb: "Modding games with agents — reviving abandoned Single Player Tarkov mods on modern APIs, then a Witcher 3 pipeline where an agent builds, a gate checks the output, and a person installs. The catalogue is /mods/."
+  blurb: "Modding games with agents — reviving abandoned Single Player Tarkov mods on modern APIs, then a Witcher 3 pipeline where an agent builds, a gate checks the output, and a person installs. The workflow is on /mods/."
   short: "Mods built with agents, SPT to Witcher 3"
