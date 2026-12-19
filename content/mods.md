@@ -1,7 +1,7 @@
 ---
 title: "Mods"
 layout: mods
-description: "How I mod games with AI agents: who does what, what the agents may touch, and the steps from a plan to the game folder."
+description: "How I mod games with AI agents: who does what, what the agents may touch, and the steps from a plan to a release."
 ShowToc: false
 hideMeta: true
 comments: false

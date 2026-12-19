@@ -2,7 +2,7 @@
 # layouts/_partials/mods_map.html.
 #
 # The page is a brief, game-agnostic method: who does what, what the agents may
-# touch, the steps from a plan to the game folder, and what happens when a game
+# touch, the steps from a plan to a release, and what happens when a game
 # breaks. It lists no individual mods (Bill's call, 2026-12-06); published work
 # lives on the Nexus profile below. Game names appear only as small "e.g."
 # examples. Counts on the page are derived from these lists, never typed.
@@ -17,32 +17,33 @@ credit: "AI was heavily used in development; I perform gameplay testing and repo
 # What a person does, and no agent may.
 person:
   - "Approve the plan"
+  - "Pick a variant, then lock it"
   - "Approve every install"
-  - "Test in game and report back"
+  - "Test in game and record clips"
   - "Upload to Nexus, by hand"
 
 # One agent works at a time. `class` colours the card: yes = can change the
 # game folder (only with approval), no = builds only, never = reviews only.
 # `stages` are the pipeline steps the agent acts in.
 agents:
-  - name: "Main agent"
+  - name: "Lead agent · Claude"
     icon: "🤖"
     class: "yes"
     mutate: "installs only with approval"
-    role: "Writes the plan, builds the mod, and runs the install script once I approve it."
-    stages: ["plan", "build", "transfer", "cook", "gate", "install", "test"]
+    role: "Claude runs the project: it plans, builds and reviews, keeps a running doc of every step, and hands off between sessions. It runs the install script only once I approve it."
+    stages: ["plan", "shape", "build", "integrate", "checks", "install", "test"]
   - name: "Build subagents"
     icon: "🧩"
     class: "no"
     mutate: "build only"
-    role: "Take the parallel build work: 3D, scripts, textures. They hand results back and never install anything."
+    role: "Take the parallel build work in Blender: modelling, texturing and review renders. They hand results back and never install anything."
     stages: ["build"]
-  - name: "QA agent"
+  - name: "Reviewer agent"
     icon: "🔍"
     class: "never"
     mutate: "reviews, never builds"
-    role: "Reviews the work before it ships. It never wrote the code it reviews."
-    stages: ["security"]
+    role: "Checks every script before it runs. It never wrote the code it reviews."
+    stages: ["checks"]
 
 # The rules that hold the roles apart.
 rules:
@@ -53,24 +54,27 @@ rules:
 # Where reference material comes from, before anything is built.
 # `label` is the short line on the map; `what` is the panel text.
 assets:
-  blurb: "Every visual mod starts from my own concept art. AI tools turn it into references; they never produce the final asset."
+  blurb: "Every visual mod starts as concept art. AI tools make the concept and the references; they never produce the final asset."
   steps:
-    - label: "my concept art"
-      what: "My own concept art."
-    - label: "AI reference images"
-      what: "AI image generation for clean reference images: plain background, front-on, and cloth \"worn on an invisible body\"."
-    - label: "3D shape references"
-      what: "Hunyuan3D 2.1 on my local GPU, for 3D shape references."
+    - label: "ChatGPT concept art"
+      what: "ChatGPT makes the concept art."
+    - label: "reference images"
+      what: "ChatGPT also makes detailed reference images, e.g. engraving or relief designs."
+    - label: "3D shape guides"
+      what: "Step1X-3D on my local GPU turns a concept image into a rough 3D shape guide."
 
-# The local AI 3D generator. It gets its own box on the map.
+# The local AI 3D generator. It gets its own box on the map. `replaced` is the
+# tool it took over from and why; it shows in the GPU panel.
 gpu:
-  name: "Local GPU · Hunyuan3D 2.1"
-  tags: ["shape references", "offline, private-only"]
-  what: "Hunyuan3D 2.1 is a local AI 3D model generator. It runs offline on my own GPU (an RTX 4090) and turns reference images into rough 3D shapes."
+  name: "Local GPU · Step1X-3D"
+  tags: ["shape guides, geometry only", "offline · Apache-2.0"]
+  what: "Step1X-3D is an open-source (Apache-2.0) 3D generator. It runs fully offline on my own GPU (an RTX 4090) and turns a concept image into a rough 3D shape guide, which the agents rebuild as a clean game mesh in Blender. Used the same way for every game, e.g. Phantom Blade Zero and The Witcher 3."
   rules:
-    - "Fully offline, with pinned versions."
-    - "Never overwrites earlier outputs."
-    - "Its licence excludes some regions, so anything derived from it stays in my private modpack. Public releases are rebuilt without it."
+    - "Fully offline, version-pinned and hash-checked."
+    - "Geometry only, no textures."
+    - "The one component that wasn't Apache-licensed is replaced with my own clean decoder."
+    - "Reference only: its output is never shipped as-is."
+  replaced: "Hunyuan3D 2.1. Its licence excludes the EU, the UK and South Korea, so its output couldn't go into mods released worldwide. I've uninstalled it."
 
 # The cloud sandbox, where the heavy work happens.
 sandbox:
@@ -81,7 +85,7 @@ sandbox:
     - "Renders"
     - "Video frame analysis"
     - "Crash dump analysis"
-  transfer: "A SHA-256 on every file, both ways."
+  transfer: "Every file is SHA-256 hashed both ways and scanned with Defender."
 
 # The surfaces on my PC the agent can reach. `key` is the panel id; `badge` is
 # the one-line rule on the map chip.
@@ -95,8 +99,8 @@ pc:
   - key: "tools"
     name: "Game modding tools"
     icon: "🛠"
-    badge: "import · cook · pack"
-    what: "The game's own modding tools import, cook and pack the mod. E.g. REDkit for The Witcher 3, Unreal Editor for Phantom Blade Zero."
+    badge: "browse · export · package"
+    what: "FModel browses and exports the game files on Unreal games such as Phantom Blade Zero. An Unreal Engine 5.7 source build, or the game's own modding tools (e.g. REDkit for The Witcher 3), packages the mod."
     rule: "The pack refuses anything unexpected."
   - key: "game"
     name: "Game folder"
@@ -109,63 +113,69 @@ pc:
     icon: "🗂"
     badge: "on screen, with approval"
     what: "The mod manager (e.g. Vortex). The agent reaches it only on screen, with my approval each time."
-    rule: "Installs go through it, with the game closed."
+    rule: "Installs go through it, with the game closed. Third-party mods get a conflict check first."
 
 access:
   can:
     - "My modding workspace"
-    - "The game's modding tools"
+    - "FModel and the game's packaging tools"
     - "The game folder, writing only through reviewed install scripts"
     - "A cloud sandbox for the heavy work"
     - "The mod manager, on screen, with approval each time"
   cannot:
     - "Personal folders (Documents, AppData), beyond the game's own log folder"
     - "System or security settings"
-    - "Other authors' mod files: never edited, never copied"
+    - "Other authors' mod files: never edited or redistributed. A conflict gets a private merge patch instead"
     - "Encryption keys, or decrypting anything"
     - "Publishing"
     - "Deleting anything: replaced files are moved to a backups folder and logged"
 
-# From a plan to the game folder. `gate: true` marks the steps that are a
-# person. `what` is the one line on the strip; `detail` and `note` show in the
-# step's panel on the map; `ai: true` adds the AI credit line to that panel.
+# From a plan to a release. `gate: true` marks the steps that are a person.
+# `what` is the one line on the strip; `detail` and `note` show in the step's
+# panel on the map; `ai: true` adds the AI credit line to that panel; `gpu: true`
+# marks the steps the local GPU feeds, linked from its panel.
 pipeline:
   - stage: "plan"
     gate: true
-    what: "The agent writes the plan. I approve it."
+    what: "Claude writes the plan and keeps a running doc of every step. I approve the plan."
+  - stage: "concept"
+    ai: true
+    what: "ChatGPT makes the concept art and detailed reference images, e.g. engraving or relief designs."
+  - stage: "shape"
+    ai: true
+    gpu: true
+    what: "Step1X-3D on my GPU turns a concept image into a rough 3D shape guide. Reference only, never shipped."
   - stage: "build"
     ai: true
-    what: "The mod is built. For visual mods, from concept art to a hand-built game asset."
+    gpu: true
+    what: "Agents model, texture and render review sheets in Blender. I pick between at most two variants per piece, then we lock it."
     detail:
-      - "Concept art, then reference images, then background removal."
-      - "Hunyuan3D 2.1 on my GPU, two seeds per image. Every output is hashed and gets a sidecar record."
-      - "Clay renders next to the source image; the best seed is picked."
-      - "The build agent hand-builds the game asset to that shape: clean surfaces, rigged to the game's skeleton, its own textures."
-      - "Checkpoint renders are compared with the concept, and I pick at each checkpoint."
-    note: "The AI mesh is a guide, never the final asset: it fuses cloth, armour and body into one piece."
-  - stage: "transfer"
-    what: "A SHA-256 on every file, both ways."
-  - stage: "cook"
-    what: "The game's own tools import, cook and pack. The pack refuses anything unexpected."
-  - stage: "gate"
-    what: "Automated tests, mutation tests and static checks on every script."
+      - "The shape guide is rebuilt as a clean game mesh: clean surfaces, rigged to the game's skeleton, its own textures."
+      - "Review sheets are compared with the concept."
+      - "At most two variants per piece. I pick one, and it's locked."
+    note: "The AI shape is a guide, never the final asset."
+  - stage: "integrate"
+    what: "FModel browses and exports the game files; an Unreal Engine 5.7 source build or the game's own tools package the mod."
     detail:
-      - "Automated tests on the build."
-      - "Mutation tests: deliberately broken code must be caught."
-      - "Static checks on every script."
-  - stage: "security"
-    what: "Independent review, a changes-only review after fixes, an antivirus scan and a parse check."
+      - "Read-only first: game files are browsed and exported before anything changes."
+      - "The pack refuses anything unexpected."
+  - stage: "checks"
+    what: "Hashes, a Defender scan and an independent review on everything, plus a conflict check against other mods."
     detail:
-      - "An independent review by an agent that didn't write the code."
-      - "A second, changes-only review after any fix."
-      - "An antivirus scan."
+      - "A SHA-256 hash and a Defender scan on every file."
+      - "An independent reviewer agent checks every script before it runs, and does a second, changes-only review after any fix."
+      - "Automated tests, mutation tests and static checks on every script."
       - "A parse check on the real PC."
+      - "Third-party mods get a conflict check before install. Two mods fighting over the same game text get a private merge patch."
   - stage: "install"
     gate: true
-    what: "Through the mod manager, with the game closed. Backups first; nothing is deleted."
+    what: "Through the mod manager, with the game closed. Backups first; files are moved, never deleted. Nothing goes on my PC without my approval."
   - stage: "test"
     gate: true
-    what: "I record short clips from a shot list. The agent checks them frame by frame against the concept and reads the mod's own logs."
+    what: "I test in game and record video clips. The agents review the frames, the logs and any crash dumps."
+  - stage: "release"
+    gate: true
+    what: "I upload to Nexus Mods by hand, with the AI-use disclosure Nexus requires and the credit line."
 
 # When a game crashes or a mod misbehaves.
 breaks:

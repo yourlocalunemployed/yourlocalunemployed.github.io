@@ -1,7 +1,7 @@
 {{- define "main" }}
 {{- /* /mods/ — a brief, game-agnostic method for modding with agents: who does
-       what, what the agents may touch, the steps from a plan to the game
-       folder, and what happens when a game breaks. It lists no individual mods
+       what, what the agents may touch, the steps from a plan to a release,
+       and what happens when a game breaks. It lists no individual mods
        (Bill's call, 2026-12-06); published work is on the Nexus profile.
        Everything comes from data/mods.yaml and every count is derived here,
        never typed. The sections reuse the /ai/ page's classes so the two
@@ -29,7 +29,7 @@
 
   <div class="mods-figures" aria-label="Counts, derived from the workflow">
     <div class="mods-figure"><b>{{ len $d.agents }}</b><span>agents, one at a time</span></div>
-    <div class="mods-figure"><b>{{ len $d.pipeline }}</b><span>steps from a plan to the game folder</span></div>
+    <div class="mods-figure"><b>{{ len $d.pipeline }}</b><span>steps from a plan to a release</span></div>
     <div class="mods-figure"><b>{{ $gates }}</b><span>of those steps are me</span></div>
     <div class="mods-figure"><b>{{ len $d.access.cannot }}</b><span>things the agent never touches</span></div>
   </div>
@@ -91,7 +91,7 @@
 
   {{- with $d.pipeline }}
   <section class="labp-section">
-    <h2 class="labp-h2">From a plan to the game folder</h2>
+    <h2 class="labp-h2">From a plan to a release</h2>
     <p class="labp-lead">{{ len . }} steps. Outlined steps are me: {{ $gates }} of them. The map's step panels have the detail.</p>
     <ol class="ai-pipe">
       {{- range . }}

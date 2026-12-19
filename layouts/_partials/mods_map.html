@@ -17,6 +17,8 @@
 {{- $pc := $d.pc }}
 {{- $base := .RelPermalink }}
 {{- $gates := 0 }}{{ range $pipe }}{{ if .gate }}{{ $gates = add $gates 1 }}{{ end }}{{ end }}
+{{- $gateNames := slice }}{{ range $pipe }}{{ if .gate }}{{ $gateNames = $gateNames | append (printf "the %s" .stage) }}{{ end }}{{ end }}
+{{- $gateList := delimit $gateNames ", " ", and " }}
 {{- define "_partials/inline/mm_agent.html" }}
 {{- $a := .a }}
 <a href="{{ .base }}#mm-agent-{{ .i }}" class="lm-chip am-agent am-{{ $a.class }} mm-node mm-node-agent-{{ .i }}" aria-label="{{ $a.name }}: open details">
@@ -50,7 +52,7 @@
 <figure class="lab-map-wrap">
 <svg class="lab-map ai-map mods-map" viewBox="0 0 1000 {{ add $ly 150 }}" role="img" aria-labelledby="mods-map-title mods-map-desc">
   <title id="mods-map-title">Map of the modding plane</title>
-  <desc id="mods-map-desc">I approve the plan and every install, test in game and upload to Nexus by hand. My concept art becomes AI reference images and, on a local GPU running Hunyuan3D 2.1 offline, 3D shape references. {{ len $agents }} agents, one at a time, build in a cloud sandbox; files are hash-checked onto my PC, where the agent drives the game's modding tools and a reviewed install script into the game folder. A {{ len $pipe }}-step pipeline runs underneath with {{ $gates }} human gates. Each box opens a panel below the map.</desc>
+  <desc id="mods-map-desc">I approve the plan and every install, test in game and upload to Nexus by hand. ChatGPT makes concept art and reference images; Step1X-3D, offline on a local GPU, turns them into 3D shape guides. {{ len $agents }} agents, one at a time, build in a cloud sandbox; files are hash-checked onto my PC, where the agent drives the game's modding tools and a reviewed install script into the game folder. A {{ len $pipe }}-step pipeline, from a plan to a release, runs underneath with {{ $gates }} human gates. Each box opens a panel below the map.</desc>
   <defs>
     <marker id="mm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" class="lm-arrowhead"/>
@@ -105,7 +107,7 @@
   {{- $refY := add $gpuY 14 }}
   <line class="lm-link" x1="200" y1="{{ $refY }}" x2="230" y2="{{ $refY }}" marker-end="url(#mm-arrow)"/>
   <line class="lm-link" x1="340" y1="{{ $gpuY }}" x2="340" y2="{{ add 24 $agH }}" marker-end="url(#mm-arrow)"/>
-  <text class="lm-label" x="348" y="{{ sub $gpuY 8 }}">shape refs</text>
+  <text class="lm-label" x="348" y="{{ sub $gpuY 8 }}">shape guides</text>
 
   {{- /* Sandbox and Nexus, middle column */}}
   {{- /* Sandbox items, two to a line so the box grows with the list. */ -}}
@@ -157,10 +159,10 @@
   {{- $n := len $pipe }}
   {{- $cw := div (sub 940 (mul (sub $n 1) 14)) $n }}
   <a href="{{ $base }}#mm-pipe" class="lm-region mm-node mm-node-pipe" aria-label="The pipeline: open details">
-    <title>From a plan to the game folder — {{ $n }} steps, {{ $gates }} of them a person.</title>
+    <title>From a plan to a release — {{ $n }} steps, {{ $gates }} of them a person.</title>
     <rect x="20" y="{{ $ly }}" width="960" height="112" rx="12"/>
-    <text class="lm-title" x="34" y="{{ add $ly 22 }}">🧵 From a plan to the game folder · {{ $n }} steps</text>
-    <text class="lm-sub" x="34" y="{{ add $ly 38 }}">a hash on every transfer, a gate that checks the output rather than trusting the builder, me at the plan, the install and the test</text>
+    <text class="lm-title" x="34" y="{{ add $ly 22 }}">🧵 From a plan to a release · {{ $n }} steps</text>
+    <text class="lm-sub" x="34" y="{{ add $ly 38 }}">a hash and a Defender scan on every file, an independent review of every script, me at {{ $gateList }}</text>
   </a>
   {{- range $i, $s := $pipe }}
   {{- $x := add 30 (mul $i (add $cw 14)) }}
@@ -176,7 +178,7 @@
 
   <text class="lm-foot" x="20" y="{{ add $ly 140 }}">Generated from data/mods.yaml · {{ len $agents }} agents, {{ len $pc }} surfaces on the PC, {{ $n }} steps · outlined boxes are human gates · click any box for what it does</text>
 </svg>
-<figcaption class="lab-map-cap">Outlined steps are where I'm required: the plan, the install and the test. Click any box and its panel opens below.</figcaption>
+<figcaption class="lab-map-cap">Outlined steps are where I'm required: {{ $gateList }}. Click any box and its panel opens below.</figcaption>
 </figure>
 
 <div class="am-details" id="mm-details">
@@ -227,8 +229,12 @@
     <p class="am-detail-what">{{ $d.gpu.what }}</p>
     <h4>The rules</h4>
     <ul>{{ range $d.gpu.rules }}<li>{{ . }}</li>{{ end }}</ul>
+    {{- with $d.gpu.replaced }}
+    <h4>What it replaced</h4>
+    <p class="am-detail-what">{{ . }}</p>
+    {{- end }}
     <p class="am-detail-what mods-credit">{{ $d.credit }}</p>
-    {{- range $i, $s := $pipe }}{{ if $s.ai }}<p class="am-detail-link"><a href="{{ $base }}#mm-stage-{{ $i }}" class="am-detail-ref">Where it's used: step {{ add $i 1 }}, {{ $s.stage }} &rarr;</a></p>{{ end }}{{ end }}
+    {{- range $i, $s := $pipe }}{{ if $s.gpu }}<p class="am-detail-link"><a href="{{ $base }}#mm-stage-{{ $i }}" class="am-detail-ref">Where it's used: step {{ add $i 1 }}, {{ $s.stage }} &rarr;</a></p>{{ end }}{{ end }}
   </section>
 
   <section class="am-detail" id="mm-sandbox" aria-label="Cloud sandbox">
@@ -266,7 +272,7 @@
   </section>
 
   <section class="am-detail" id="mm-pipe" aria-label="The pipeline">
-    <h3 class="am-detail-title">🧵 From a plan to the game folder</h3>
+    <h3 class="am-detail-title">🧵 From a plan to a release</h3>
     <p class="am-detail-what">{{ $n }} steps, the same shape as the lab's pipeline. {{ $gates }} of them are me.</p>
     <h4>The process</h4>
     <ol class="am-detail-steps">{{ range $i, $s := $pipe }}<li{{ if $s.gate }} class="am-detail-gate"{{ end }}><a href="{{ $base }}#mm-stage-{{ $i }}" class="am-detail-ref"><b>{{ $s.stage }}</b></a> — {{ $s.what }}</li>{{ end }}</ol>
