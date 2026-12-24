@@ -5,31 +5,34 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      # Download baseline from main (so you only fail on NEW findings)
+      # Baseline from main, so only NEW findings fail
       - name: Download baseline
-        uses: dawidd6/action-download-artifact@v3
+        uses: dawidd6/action-download-artifact@07ab29fd4a977ae4d2b275087cf67563dfdf0295 # v9
         continue-on-error: true
         with:
           workflow: pii-scan.yml
           branch: main
           name: pii-baseline
 
-      - uses: chrisfonte/markdown-pii-scanner@v2
+      - uses: chrisfonte/markdown-pii-scanner@dbc1ee771c07d8fb231d9f2b0ae2259ceeb69073 # main, no tags exist
         with:
           path: '.'
           baseline: '.pii-baseline.json'
           fail-on-match: true
 
-      # Update baseline on main
       - name: Upload updated baseline
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: pii-baseline
-          path: .pii-baseline.json   
+          path: .pii-baseline.json
