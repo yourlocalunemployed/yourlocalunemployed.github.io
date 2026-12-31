@@ -20,7 +20,7 @@ An AI model reads instructions and ordinary text the same way, as words. If a fi
 
 I want to use my local model to review mods and code, so I needed to know if a file could trick it.
 
-I started looking into local models because of the sheer number of open-source models now competing with big frontier models like Claude and GPT. It's also good to have a local model I have full control of, with no company taking my data. I will still use Claude as my main agent, but I despise Anthropic for their scummy practices, especially their recent unethical move.
+I started looking into local models because of the sheer number of open-source models now competing with big frontier models like Claude and GPT. It's also good to have a local model I have full control of, with no company taking my data. I will still use Claude as my main agent, but I don't agree with everything Anthropic does, and I don't want to depend on one company for everything.
 
 ## My setup
 
