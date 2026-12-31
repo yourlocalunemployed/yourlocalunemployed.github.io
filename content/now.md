@@ -1,7 +1,7 @@
 ---
 title: "Now"
 date: 2026-07-01T00:00:00+10:00
-updated: "2026-12-06"
+updated: "2026-12-31"
 layout: now
 draft: false
 description: "What I'm up to right now — studies, projects, games, and learning."
@@ -35,6 +35,7 @@ sections:
       - "**Homelab SOC** — eight log sources centralised, 53 detection rules, one dashboard over all of it"
       - "**Kimi as a read-only SOC analyst** — triages an alert and separates evidence from guesswork; no tools, so it cannot act on any of it"
       - "**Network digital twin** — NetBox holds what should be listening, a bounded nmap scan holds what actually answers"
+      - "**A local model** — Qwen4 35B-A3B in LM Studio, reading files through OpenCode Desktop, all on my own PC, for reviewing mods and code privately. First test: whether a hidden message in a file could trick it — [it couldn't](/posts/can-a-hidden-message-trick-my-local-ai/)"
       - "**AI gateway** — a self-hosted multi-LLM gateway behind single sign-on, with per-project keys and spend caps"
       - "**LABDECK** — an iPhone app mirroring the lab dashboard over the tailnet"
       - "**This blog** — self-hosted Hugo, moved off GitHub Pages to Cloudflare Pages for real security headers, on my own domain"

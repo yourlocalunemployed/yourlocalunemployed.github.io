@@ -63,6 +63,20 @@ Underneath sits a self-hosted **multi-LLM gateway** (LiteLLM + Open WebUI + Open
 endpoint for every model, SSO for humans and keys for machines, with per-project virtual keys that
 carry their own spend cap. Everything is traced with **Langfuse**.
 
+## Local AI
+
+A model that runs entirely on the main rig, not the lab, for reviewing mods and code without
+sending anything to a company:
+
+| | |
+| --- | --- |
+| Runs the model | LM Studio |
+| Model | Qwen4 35B-A3B Uncensored, on the RTX 4090 (24 GB) |
+| Lets it read files | OpenCode Desktop — asks before every edit, refuses `.env` files, and blocks commands and web access |
+
+The first thing I did with it was try to trick it with hidden instructions in a file:
+[it didn't fall for them](/posts/can-a-hidden-message-trick-my-local-ai/).
+
 ## The self-hosted stack
 
 Everything runs on the lab VM, in Docker unless noted, reached through a reverse proxy rather than
